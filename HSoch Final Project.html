@@ -139,13 +139,12 @@
       <br />
 
       <input
-        id="freq2"
+        id="filtfreq"
         type="range"
         min="20"
-        max="500"
-        step="1"
-        value="110"
-      /><label id="freq2">Synth 2 Frequency</label>
+        max="5000"
+        value="2000"
+      /><label id="filtfreq">Synth 2 Cutoff</label>
 
       <br />
 
@@ -209,6 +208,10 @@
       feedback.connect(delay);
       delay.connect(master);
 
+      const filter = new BiquadFilterNode(ctx);
+      filter.type = "bandpass";
+      filter.frequency.value = 2000;
+
       mastergain1 = new GainNode(ctx);
       mastergain1.value = 0.2;
       mastergain1.connect(master);
@@ -257,7 +260,8 @@
         osc4.frequency.value = frequency2;
         osc4.type = "square";
 
-        osc4.connect(mastergain2);
+        osc4.connect(filter);
+        filter.connect(mastergain2);
 
         osc4.start();
       };
@@ -361,7 +365,7 @@
         osc4.type = "square";
         gain2.gain.value = 0;
 
-        osc4.connect(gain2).connect(mastergain2);
+        osc4.connect(filter).connect(gain2).connect(mastergain2);
         gain2.connect(delay);
 
         let now = ctx.currentTime;
@@ -463,11 +467,11 @@
         document.querySelector("#gainDisplay3").textContent = slider3.value;
       });
 
-      const slider4 = document.querySelector("#freq1");
+      const slider4 = document.querySelector("#filtfreq");
       slider4.addEventListener("input", () => {
         ctx.resume();
-        frequency1 = Number(slider4.value);
-        document.querySelector("#freq1").textContent = slider4.value;
+        filter.frequency.value = Number(slider4.value);
+        document.querySelector("#filtfreq").textContent = slider4.value;
       });
 
       const slider5 = document.querySelector("#freq2");
