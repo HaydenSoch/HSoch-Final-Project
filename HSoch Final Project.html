@@ -111,19 +111,19 @@
         min="0"
         max="1"
         step="0.01"
-        value="0.2"
+        value="1"
       /><label id="gain1">Synth 1 Gain</label>
 
       <br />
 
       <input
-        id="modgain1"
+        id="freq1"
         type="range"
-        min="0"
-        max="1"
-        step="0.01"
-        value="0.2"
-      /><label id="modgain1">Synth 1 Modulator</label>
+        min="20"
+        max="5000"
+        step="1"
+        value="110"
+      /><label id="freq1">Synth 1 Frequency</label>
 
       <br />
 
@@ -133,19 +133,19 @@
         min="0"
         max="1"
         step="0.01"
-        value="0.2"
+        value="1"
       /><label id="gain2">Synth 2 Gain</label>
 
       <br />
 
       <input
-        id="modgain2"
+        id="freq2"
         type="range"
-        min="0"
-        max="1"
-        step="0.01"
-        value="0.2"
-      /><label id="modgain2">Synth 2 Modulator</label>
+        min="20"
+        max="500"
+        step="1"
+        value="110"
+      /><label id="freq2">Synth 2 Frequency</label>
 
       <br />
 
@@ -155,41 +155,29 @@
         min="0"
         max="1"
         step="0.01"
-        value="0.2"
+        value="1"
       /><label id="gain3">Synth 3 Gain</label>
 
       <br />
 
       <input
-        id="modgain3"
+        id="modgain"
         type="range"
         min="0"
-        max="1"
+        max="100"
         step="0.01"
-        value="0.2"
-      /><label id="modgain3">Synth 3 Modulator</label>
-
-      <br />
-
-      <input
-        id="delaygain"
-        type="range"
-        min="0"
-        max="1"
-        step="0.01"
-        value="0.2"
-      /><label id="DelayGain">Delay Gain</label>
+        value="1"
+      /><label id="modgain">Synth 3 Modulator</label>
 
       <br />
 
       <input
         id="delaytime"
         type="range"
-        min="0.1"
-        max="10"
-        step="0.1"
-        value="0.2"
-      /><label id="DelayTime">Delay Time</label>
+        min="10"
+        max="3000"
+        value="350"
+      /><label id="delaytime">Delay Time</label>
 
       <br />
 
@@ -197,38 +185,61 @@
         id="feedback"
         type="range"
         min="0"
-        max="1"
+        max="0.95"
         step="0.01"
-        value="0.2"
-      /><label id="Feedback">Feedback</label>
+        value="0.5"
+      /><label id="feedback">Feedback</label>
     </div>
 
     <script>
       ctx = new AudioContext();
+
+      const master = new GainNode(ctx);
+      master.gain.value = 0.2;
+      master.connect(ctx.destination);
+
+      const delay = new DelayNode(ctx, { maxDelayTime: 3 });
+
+      let delayTime = 0.35;
+
+      const feedback = new GainNode(ctx);
+      feedback.gain.value = 0.5;
+
+      delay.connect(feedback);
+      feedback.connect(delay);
+      delay.connect(master);
+
       mastergain1 = new GainNode(ctx);
       mastergain1.value = 0.2;
-      mastergain1.connect(ctx.destination);
+      mastergain1.connect(master);
 
       mastergain2 = new GainNode(ctx);
       mastergain2.value = 0.2;
-      mastergain2.connect(ctx.destination);
+      mastergain2.connect(master);
 
       mastergain3 = new GainNode(ctx);
       mastergain3.value = 0.2;
-      mastergain3.connect(ctx.destination);
+      mastergain3.connect(master);
+
+      modgain = new GainNode(ctx);
+      modgain.gain.value = 0.2;
+      modgain.connect(mastergain3);
+
+      let frequency1 = 110;
+      let frequency2 = 125;
 
       document.querySelector("#start1").onclick = () => {
         ctx.resume();
         osc1 = new OscillatorNode(ctx);
-        osc1.frequency.value = 110;
+        osc1.frequency.value = frequency1;
         osc1.type = "triangle";
 
         osc2 = new OscillatorNode(ctx);
-        osc2.frequency.value = 110 * 1.01;
+        osc2.frequency.value = frequency1 * 1.01;
         osc2.type = "triangle";
 
         osc3 = new OscillatorNode(ctx);
-        osc3.frequency.value = 110 * 0.99;
+        osc3.frequency.value = frequency1 * 0.99;
         osc3.type = "sine";
 
         osc1.connect(mastergain1);
@@ -243,47 +254,29 @@
       document.querySelector("#start2").onclick = () => {
         ctx.resume();
         osc4 = new OscillatorNode(ctx);
-        osc4.frequency.value = 110;
+        osc4.frequency.value = frequency2;
         osc4.type = "square";
 
-        osc5 = new OscillatorNode(ctx);
-        osc5.frequency.value = 110 * 1.3;
-        osc5.type = "sawtooth";
-
-        osc6 = new OscillatorNode(ctx);
-        osc6.frequency.value = 110 * 1.6;
-        osc6.type = "sine";
-
         osc4.connect(mastergain2);
-        osc5.connect(mastergain2);
-        osc6.connect(mastergain2);
 
         osc4.start();
-        osc5.start();
-        osc6.start();
       };
 
       document.querySelector("#start3").onclick = () => {
         ctx.resume();
         osc7 = new OscillatorNode(ctx);
         osc7.frequency.value = 110;
-        osc7.type = "square";
+        osc7.type = "sine";
 
         osc8 = new OscillatorNode(ctx);
-        osc8.frequency.value = 110 * 0.8;
+        osc8.frequency.value = 4;
         osc8.type = "sine";
 
-        osc9 = new OscillatorNode(ctx);
-        osc9.frequency.value = 110 * 1.1;
-        osc9.type = "triangle";
-
         osc7.connect(mastergain3);
-        osc8.connect(mastergain3);
-        osc9.connect(mastergain3);
+        osc8.connect(modgain);
 
         osc7.start();
         osc8.start();
-        osc9.start();
       };
 
       document.querySelector("#stop1").onclick = () => {
@@ -294,26 +287,23 @@
 
       document.querySelector("#stop2").onclick = () => {
         osc4.stop();
-        osc5.stop();
-        osc6.stop();
       };
 
       document.querySelector("#stop3").onclick = () => {
         osc7.stop();
         osc8.stop();
-        osc9.stop();
       };
 
       //NOTE 1
-      function playNote1(ctx, frequency, duration) {
+      function playNote1(ctx, frequency1, duration1) {
         const osc1 = new OscillatorNode(ctx);
         const osc2 = new OscillatorNode(ctx);
         const osc3 = new OscillatorNode(ctx);
         const gain1 = new GainNode(ctx);
 
-        osc1.frequency.value = frequency;
-        osc2.frequency.value = frequency * 2.01;
-        osc3.frequency.value = frequency * 1.01;
+        osc1.frequency.value = frequency1;
+        osc2.frequency.value = frequency1 * 2.01;
+        osc3.frequency.value = frequency1 * 1.01;
         osc1.type = "triangle";
         osc2.type = "triangle";
         osc3.type = "sine";
@@ -322,21 +312,22 @@
         osc1.connect(gain1).connect(mastergain1);
         osc2.connect(gain1).connect(mastergain1);
         osc3.connect(gain1).connect(mastergain1);
+        gain1.connect(delay);
 
         let now = ctx.currentTime;
 
-        gain1.gain.linearRampToValueAtTime(0.25, now + duration * 0.01); //attack
-        gain1.gain.linearRampToValueAtTime(0.1, now + duration * 0.2); // decay
-        gain1.gain.linearRampToValueAtTime(0, now + duration); //release
+        gain1.gain.linearRampToValueAtTime(0.25, now + duration1 * 0.01); //attack
+        gain1.gain.linearRampToValueAtTime(0.1, now + duration1 * 0.2); // decay
+        gain1.gain.linearRampToValueAtTime(0, now + duration1); //release
 
         osc1.start();
-        osc1.stop(now + duration);
+        osc1.stop(now + duration1);
 
         osc2.start();
-        osc2.stop(now + duration);
+        osc2.stop(now + duration1);
 
         osc3.start();
-        osc3.stop(now + duration);
+        osc3.stop(now + duration1);
       }
 
       const midiPitches = [60, 62, 63, 67, 69, 72];
@@ -362,38 +353,25 @@
 
       //Note 2
 
-      function playNote2(ctx, frequency, duration) {
+      function playNote2(ctx, frequency2, duration2) {
         const osc4 = new OscillatorNode(ctx);
-        const osc5 = new OscillatorNode(ctx);
-        const osc6 = new OscillatorNode(ctx);
         const gain2 = new GainNode(ctx);
 
-        osc4.frequency.value = frequency;
-        osc5.frequency.value = frequency * 1.3;
-        osc6.frequency.value = frequency * 1.6;
+        osc4.frequency.value = frequency2;
         osc4.type = "square";
-        osc5.type = "sawtooth";
-        osc6.type = "sine";
         gain2.gain.value = 0;
 
         osc4.connect(gain2).connect(mastergain2);
-        osc5.connect(gain2).connect(mastergain2);
-        osc6.connect(gain2).connect(mastergain2);
+        gain2.connect(delay);
 
         let now = ctx.currentTime;
 
-        gain2.gain.linearRampToValueAtTime(0.5, now + duration * 0.01); //attack
-        gain2.gain.linearRampToValueAtTime(0.9, now + duration * 0.5); // decay
-        gain2.gain.linearRampToValueAtTime(0, now + duration); //release
+        gain2.gain.linearRampToValueAtTime(0.5, now + duration2 * 0.01); //attack
+        gain2.gain.linearRampToValueAtTime(0.9, now + duration2 * 0.5); // decay
+        gain2.gain.linearRampToValueAtTime(0, now + duration2); //release
 
         osc4.start();
-        osc4.stop(now + duration);
-
-        osc5.start();
-        osc5.stop(now + duration);
-
-        osc6.start();
-        osc6.stop(now + duration);
+        osc4.stop(now + duration2);
       }
 
       const midiPitches2 = [40, 56, 61, 68, 47, 84];
@@ -420,20 +398,17 @@
         //make this one FM instead of additive synthesis
         const osc7 = new OscillatorNode(ctx);
         const osc8 = new OscillatorNode(ctx);
-        const osc9 = new OscillatorNode(ctx);
         const gain3 = new GainNode(ctx);
 
         osc7.frequency.value = frequency;
-        osc8.frequency.value = frequency * 0.8;
-        osc9.frequency.value = frequency * 1.1;
-        osc7.type = "square";
+        osc8.frequency.value = frequency * 0.03;
+        osc7.type = "sine";
         osc8.type = "sine";
-        osc9.type = "triangle";
         gain3.gain.value = 0;
 
         osc7.connect(gain3).connect(mastergain3);
-        osc8.connect(gain3).connect(mastergain3);
-        osc9.connect(gain3).connect(mastergain3);
+        osc8.connect(gain3).connect(modgain);
+        gain3.connect(delay);
 
         let now = ctx.currentTime;
 
@@ -446,9 +421,6 @@
 
         osc8.start();
         osc8.stop(now + duration);
-
-        osc9.start();
-        osc9.stop(now + duration);
       }
 
       const midiPitches3 = [24, 36, 29, 31, 41, 45];
@@ -490,9 +462,44 @@
         mastergain3.gain.value = Number(slider3.value);
         document.querySelector("#gainDisplay3").textContent = slider3.value;
       });
+
+      const slider4 = document.querySelector("#freq1");
+      slider4.addEventListener("input", () => {
+        ctx.resume();
+        frequency1 = Number(slider4.value);
+        document.querySelector("#freq1").textContent = slider4.value;
+      });
+
+      const slider5 = document.querySelector("#freq2");
+      slider5.addEventListener("input", () => {
+        ctx.resume();
+        frequency2 = Number(slider5.value);
+        document.querySelector("#freq2").textContent = slider5.value;
+      });
+
+      const slider6 = document.querySelector("#modgain");
+      slider6.addEventListener("input", () => {
+        ctx.resume();
+        modgain.gain.value = Number(slider6.value);
+        document.querySelector("#modgain").textContent = slider6.value;
+      });
+
+      //delay stuff
+      document
+        .getElementById("delaytime")
+        .addEventListener("input", function (e) {
+          delay.delayTime.setTargetAtTime(
+            e.target.value / 1000,
+            ctx.currentTime,
+            0.35,
+          );
+        });
+
+      document
+        .getElementById("feedback")
+        .addEventListener("input", function (e) {
+          feedback.gain.setTargetAtTime(e.target.value, ctx.currentTime, 0.02);
+        });
     </script>
   </body>
 </html>
-
-//convert synth 3 to an FM synth and make sliders work, make the second slider
-control duration for each synth, for synth 3, add mod gain slider
